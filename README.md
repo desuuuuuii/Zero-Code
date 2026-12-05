@@ -1,87 +1,108 @@
-<div align="center">
+<p align="center">
   <img src="zerocode-extension/icon.png" alt="ZeroCode Logo" width="96" />
-  <h1>Zero Code</h1>
-  <p><strong>Turn DeepSeek and Qwen in your browser into a local Coding AI Agent via MCP.</strong></p>
+</p>
 
-  <p>
-    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey" alt="Platform" />
-    <img src="https://img.shields.io/badge/python-3.9%2B-blue" alt="Python 3.9+" />
-    <img src="https://img.shields.io/badge/license-GPL--3.0-green" alt="GPL-3.0 License" />
-    <img src="https://img.shields.io/badge/providers-DeepSeek%20%7C%20Qwen-6366f1" alt="Providers" />
-  </p>
-</div>
+<h1 align="center">ZeroCode</h1>
+
+<p align="center">
+  Turn <strong>DeepSeek</strong> and <strong>Qwen</strong> in your browser into a local AI coding agent via MCP.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey" alt="Platform" />
+  <img src="https://img.shields.io/badge/python-3.9%2B-blue" alt="Python 3.9+" />
+  <img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="GPL-3.0 License" />
+</p>
 
 ---
 
-**Zero Code** connects **DeepSeek** (`chat.deepseek.com`) and **Qwen** (`chat.qwen.ai`) directly to your local project folder through a lightweight Chrome/Edge extension and a local Python MCP bridge — no API keys required.
+**ZeroCode** connects browser-based AI chats directly to your local project folder through a Chrome/Edge extension, a lightweight WebSocket bridge, and a workspace-sandboxed MCP server. No API keys required.
 
-## ✨ Features
+## Supported Providers
 
-- **Workspace-Sandboxed Coding Tools:** Read, write, edit, search (`grep_search`, `find_files`, `list_dir`), and delete files safely inside your chosen project directory.
-- **Native Folder Picker (`📁`):** Select any project folder directly from the in-page bar.
-- **Background Process Support:** Run dev servers (`npm run dev`, `python app.py`, etc.) with `background: true`, inspect logs with `get_process_output`, and stop them cleanly with `stop_process`.
-- **Auto-Backup & Undo:** Every `write_file`, `edit_file`, or `delete_file` automatically snapshots the previous version under `.zerocode/backups/` so `undo_file` can revert changes in one step.
-- **Compact Thinking UI:** Keeps DeepSeek and Qwen reasoning blocks compact and scrollable so they don't take over your chat.
-- **Extensible MCP Bridge:** Add extra `mcpServers` in `config.json` alongside the built-in `coding` server.
+- **DeepSeek** (`https://chat.deepseek.com`)
+- **Qwen** (`https://chat.qwen.ai`)
 
-## 🧱 Architecture
+## How It Works
 
 ```text
-DeepSeek / Qwen (Browser)
-   │
-   ▼
-zerocode-extension (Chrome / Edge MV3)
-   │  ws://127.0.0.1:17614
-   ▼
-bridge.py (WebSocket <-> stdio MCP aggregator)
-   │
-   ▼
-coding_mcp.py (Workspace-sandboxed Coding MCP Server)
+Browser AI Chat (DeepSeek / Qwen)
+  -> zerocode-extension (Chrome / Edge MV3)
+  -> bridge.py (ws://127.0.0.1:17614)
+  -> coding_mcp.py (stdio JSON-RPC 2.0 MCP Server)
+  -> Local Project Workspace
 ```
 
-## 🚀 Setup
+## Features
+
+- **In-Page Control Bar:** Displays connection status, active workspace path, native folder picker, and start/stop controls directly inside the chat composer.
+- **Native Folder Picker:** Switch project folders anytime from the bar without typing paths.
+- **Workspace Sandboxing:** All file reads, edits, searches, and commands are scoped to the selected project folder.
+- **Auto-Backup and Undo:** Every file overwrite, edit, or deletion automatically saves a snapshot under `.zerocode/backups/` so you can revert changes with `undo_file`.
+- **Background Process Management:** Start dev servers or watchers with `run_command(background=true)`, inspect logs with `get_process_output`, and stop them cleanly with `stop_process`.
+- **Extensible MCP Bridge:** Add extra stdio MCP servers in `config.json`.
+
+## Setup
 
 ### 1. Load the Browser Extension
+
 1. Open `chrome://extensions` (Chrome) or `edge://extensions` (Edge).
-2. Enable **Developer mode** (top right).
-3. Click **Load unpacked** and select the `zerocode-extension` folder.
+2. Enable **Developer mode**.
+3. Click **Load unpacked** and select `ZeroCode/zerocode-extension`.
 
 ### 2. Start the Local Bridge
-- **Windows:** Double-click `start.bat` (or pass a folder: `start.bat "D:\my-project"`).
-- **macOS / Linux:** Run `./MacOS_Start.command` (or `./MacOS_Start.command /path/to/project`).
 
-*(Python 3.9+ required; `start.bat` installs `websockets` automatically if missing.)*
+- **Windows:** Double-click `start.bat` (or run `start.bat "D:\path\to\your\project"`).
+- **macOS / Linux:** Run `./MacOS_Start.command` (or `./MacOS_Start.command /path/to/your/project`).
+
+The bridge listens on `ws://127.0.0.1:17614` and starts `coding_mcp.py` automatically.
 
 ### 3. Start Coding
-1. Open [DeepSeek](https://chat.deepseek.com/) or [Qwen](https://chat.qwen.ai/) in a new chat.
-2. Click **📁** on the **Zero Code** bar to pick your project folder.
-3. Click **▶** to start the coding agent (and **■** to stop).
 
-## 🛠 Available Tools (`coding_mcp.py`)
+1. Open `https://chat.deepseek.com` or `https://chat.qwen.ai` in a new chat.
+2. Click the folder icon on the ZeroCode bar to choose your project folder.
+3. Click the play icon to initialize the coding agent, then describe what you want to build or fix.
+
+## Available Tools (`coding_mcp.py`)
 
 | Tool | Description |
 | :--- | :--- |
-| `read_file` | Read text files with line numbers (`start_line` / `end_line`) |
-| `write_file` | Create or overwrite files (auto-backups existing files) |
-| `edit_file` | Exact `old_string` → `new_string` replacement (auto-backups first) |
-| `delete_file` | Delete a single file inside the workspace (auto-backups first) |
-| `undo_file` | Revert a file to its previous auto-saved backup |
-| `list_backups` | List available backups for a file or the workspace |
-| `list_dir` | List directory tree |
-| `find_files` | Glob search for files |
-| `grep_search` | Regex/text search across workspace files |
-| `run_command` | Run foreground commands or background servers (`background: true`) |
-| `get_process_output` | Check status and logs of background processes |
+| `read_file` | Read text files with line numbers (`start_line`, `end_line`) |
+| `write_file` | Create or overwrite files (auto-backs up existing files first) |
+| `edit_file` | Exact search-and-replace edits (`old_string` -> `new_string`, auto-backs up first) |
+| `delete_file` | Delete a single file inside the workspace (auto-backs up first) |
+| `undo_file` | Revert a file to a previous auto-saved backup |
+| `list_backups` | List available backups for a file or the entire workspace |
+| `list_dir` | List directory tree (skips `.git`, `node_modules`, `__pycache__`, `.zerocode`) |
+| `find_files` | Find files matching a glob pattern |
+| `grep_search` | Search text or regex patterns across workspace files |
+| `run_command` | Run foreground commands or background processes (`background: true`) |
+| `get_process_output` | Check status and recent logs of background processes |
 | `stop_process` | Terminate a running background process tree |
-| `get_workspace` | Show current workspace path, OS, Python version, and git branch |
-| `set_workspace` | Switch the active project directory |
+| `get_workspace` | Return active workspace path, OS, Python version, and git branch |
+| `set_workspace` | Switch the active workspace root directory |
 
-## 🧪 Tests
+## Project Structure
 
-```bash
-python test_e2e.py
+```text
+ZeroCode/
+├── bridge.py              # Local WebSocket <-> stdio MCP bridge
+├── coding_mcp.py          # Workspace-sandboxed coding MCP server
+├── config.json            # MCP server configuration
+├── start.bat              # Windows launcher
+├── MacOS_Start.command    # macOS / Linux launcher
+├── test_e2e.py            # End-to-end MCP + WebSocket tests
+└── zerocode-extension/    # Chrome / Edge MV3 extension
+    ├── manifest.json
+    ├── background.js
+    ├── popup.html / popup.js
+    ├── overlay.css
+    ├── core/
+    └── providers/
 ```
 
-## 📄 License
+## Requirements
 
-Licensed under the [GPL-3.0](LICENSE) license.
+- Windows, macOS, or Linux
+- Python 3.9+ (`websockets` package, installed automatically by `start.bat` if missing)
+- Google Chrome or Microsoft Edge
