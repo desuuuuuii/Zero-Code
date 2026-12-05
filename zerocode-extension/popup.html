@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      width: 276px;
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #17191f;
+      color: #f1f3f5;
+    }
+    .wrap { padding: 14px 14px 12px; }
+    .head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .logo {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+      flex: none;
+    }
+    .title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.1px;
+    }
+    .ver {
+      font-size: 10.5px;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.45);
+      margin-top: 1px;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #6b7280;
+      flex: none;
+    }
+    .dot.on { background: #34d399; box-shadow: 0 0 8px rgba(52, 211, 153, 0.7); }
+    .dot.warn { background: #fbbf24; box-shadow: 0 0 8px rgba(251, 191, 36, 0.7); }
+    .card {
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 11px;
+    }
+    .item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: transparent;
+      border: none;
+      color: #e8eaed;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.14s;
+    }
+    .item + .item {
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+    .item:hover { background: rgba(255, 255, 255, 0.06); }
+    .item:disabled { opacity: 0.55; cursor: wait; }
+    .item-l {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .ic {
+      width: 15px;
+      text-align: center;
+      opacity: 0.8;
+      font-size: 13px;
+    }
+    .chev {
+      opacity: 0.45;
+      font-size: 13px;
+    }
+    .foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+    .srv {
+      font-family: ui-monospace, Consolas, monospace;
+      color: rgba(255, 255, 255, 0.78);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <img class="logo" src="icon.png" alt="ZeroCode" />
+      <span class="title">ZeroCode</span>
+      <span class="ver" id="ver"></span>
+    </div>
+    <div class="status-row">
+      <span id="dot" class="dot"></span>
+      <span id="state">Bridge: …</span>
+    </div>
+    <div class="card">
+      <button class="item" id="reconnect">
+        <span class="item-l"><span class="ic">↻</span><span>Reconnect bridge</span></span>
+        <span class="chev">›</span>
+      </button>
+      <button class="item" id="restart">
+        <span class="item-l"><span class="ic">⟳</span><span id="restart-lbl">Restart coding MCP</span></span>
+        <span class="chev">›</span>
+      </button>
+    </div>
+    <div class="foot">
+      <span id="tools"></span>
+      <span class="srv" id="servers"></span>
+    </div>
+  </div>
+  <script src="popup.js"></script>
+</body>
+</html>

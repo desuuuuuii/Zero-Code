@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "coding": {
+      "command": "coding_mcp.py",
+      "args": []
+    }
+  }
+}
